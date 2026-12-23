@@ -7,6 +7,7 @@ import shutil
 import sys
 from abc import abstractmethod
 from argparse import ArgumentParser
+from math import sqrt
 from pathlib import Path
 from random import Random
 import bpy
@@ -118,16 +119,12 @@ class DataGeneratorBase:
         """
         Sets the decomposeParDict split entries for parallel computation. The number of splits is calculated by increasing the number of splits in an axis until it is greater than the other one.
         """
-        i, prev = 1, self.n_procs
-        while True:
-            proc_x = 2 ** i
-            proc_y = self.n_procs / proc_x
-            if proc_y % 2 != 0 or proc_y <= proc_x:
-                proc_y = int(proc_y)
-                break
-            i += 1
-        proc_x = max(proc_x, proc_y)
-        proc_y = min(proc_x, proc_y)
+        proc_x = int(sqrt(self.n_procs))
+        while self.n_procs % proc_x != 0:
+            proc_x -= 1
+        proc_y = self.n_procs // proc_x
+
+        proc_x, proc_y = max(proc_x, proc_y), min(proc_x, proc_y)
 
         with open(dict_path) as f:
             lines = f.read()

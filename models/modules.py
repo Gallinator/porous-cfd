@@ -4,8 +4,7 @@ from typing import Optional
 from torch.nn import Dropout, Linear, Tanh, Module
 import torch
 from torch import nn, Tensor
-from torch_cluster import fps, radius
-from torch_geometric.nn import PointNetConv, global_max_pool, knn_interpolate
+from torch_geometric.nn import PointNetConv, global_max_pool, knn_interpolate, fps, radius
 from torch_geometric.utils import unbatch
 import torch_geometric.nn as gnn
 

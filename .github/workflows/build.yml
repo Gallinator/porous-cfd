@@ -23,7 +23,7 @@ jobs:
 
       - name: Build container
         run: |
-          sudo apptainer build container.sif  apptainer/container.def  
+          sudo apptainer build container.sif  singularity/container.def  
 
       - name: GHCR login
         env:

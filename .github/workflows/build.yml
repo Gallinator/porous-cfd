@@ -39,6 +39,6 @@ jobs:
       - name: GHCR logout
         if: always()
         run: |
-          apptainer registry logout ghcr.io || true
+          apptainer registry logout oras://ghcr.io || true
           
             

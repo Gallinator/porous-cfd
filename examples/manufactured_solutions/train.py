@@ -1,8 +1,9 @@
+from pathlib import Path
 from numpy.random import default_rng
 from torch.nn import Tanh
 
 from common.training import build_arg_parser, train
-from manufactured_dataset import ManufacturedDataset
+from .manufactured_dataset import ManufacturedDataset
 from models.pipn.pipn_baseline import PipnManufactured, PipnManufacturedPorousPp
 
 
@@ -30,6 +31,8 @@ def get_model(name, d, f):
 
 
 def run():
+    experiment_dir = Path(__file__).resolve().parent
+
     args = build_arg_parser().parse_args()
 
     n_internal = args.n_internal
@@ -38,8 +41,14 @@ def run():
     rng = default_rng(8421)
     d = 50
     f = 1
-    train_data = ManufacturedDataset(args.train_dir, n_internal, n_boundary, d, f, rng=rng)
-    val_data = ManufacturedDataset(args.val_dir, n_internal, n_boundary, d, f, rng=rng, meta_dir=args.train_dir)
+    train_data = ManufacturedDataset(experiment_dir / args.train_dir, n_internal, n_boundary, d, f, rng=rng)
+    val_data = ManufacturedDataset(experiment_dir / args.val_dir,
+                                   n_internal,
+                                   n_boundary,
+                                   d,
+                                   f,
+                                   rng=rng,
+                                   meta_dir=experiment_dir / args.train_dir)
 
     model = get_model(args.model, d, f)
 

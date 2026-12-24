@@ -4,10 +4,8 @@ from typing import Any
 import numpy as np
 import torch
 from numpy.random import default_rng
-from torch import Tensor
 from torch.nn.functional import l1_loss
-from common.evaluation import build_arg_parser, evaluate, get_normalized_signed_distance, get_mean_max_error_distance, \
-    extract_coef, extract_u_magnitude
+from common.evaluation import build_arg_parser, evaluate, extract_coef, extract_u_magnitude
 from dataset.data_parser import parse_model_type
 from dataset.foam_data import FoamData
 from dataset.foam_dataset import FoamDataset
@@ -75,12 +73,18 @@ def postprocess_fn(data: FoamDataset, results: dict[str, Any], plots_path: Path)
 
 
 def run():
+    experiment_dir = Path(__file__).resolve().parent
     args = build_arg_parser().parse_args()
 
-    model = get_model(args.checkpoint)
+    model = get_model(experiment_dir / args.checkpoint)
 
     rng = default_rng(8421)
-    data = FoamDataset(args.data_dir, args.n_internal, args.n_boundary, args.n_observations, rng, args.meta_dir)
+    data = FoamDataset(experiment_dir / args.data_dir,
+                       args.n_internal,
+                       args.n_boundary,
+                       args.n_observations,
+                       rng,
+                       experiment_dir / args.meta_dir)
 
     evaluate(args, model, data, True, sample_process, postprocess_fn)
 

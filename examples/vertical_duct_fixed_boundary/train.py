@@ -1,7 +1,8 @@
+from pathlib import Path
 from numpy.random import default_rng
 from torch.nn import SiLU
 from common.training import build_arg_parser, train
-from examples.vertical_duct_fixed_boundary.vertical_duct_dataset import VerticalDuctDataset
+from .vertical_duct_dataset import VerticalDuctDataset
 from models.losses import FixedLossScaler, RelobraloScaler
 from models.pipn.pipn_foam import PipnFoam, PipnFoamPp, PipnFoamPpMrg, PipnFoamPpFull
 
@@ -81,7 +82,9 @@ def get_model(args, normalizers):
             raise NotImplementedError
 
 
-if __name__ == '__main__':
+def run():
+    experiment_dir = Path(__file__).resolve().parent
+
     args = build_arg_parser().parse_args()
 
     n_internal = args.n_internal
@@ -90,9 +93,18 @@ if __name__ == '__main__':
 
     rng = default_rng(8421)
 
-    train_data = VerticalDuctDataset(args.train_dir, n_internal, n_boundary, n_obs, rng=rng)
-    val_data = VerticalDuctDataset(args.val_dir, n_internal, n_boundary, n_obs, rng=rng, meta_dir=args.train_dir)
+    train_data = VerticalDuctDataset(experiment_dir / args.train_dir, n_internal, n_boundary, n_obs, rng=rng)
+    val_data = VerticalDuctDataset(experiment_dir / args.val_dir,
+                                   n_internal,
+                                   n_boundary,
+                                   n_obs,
+                                   rng=rng,
+                                   meta_dir=experiment_dir / args.train_dir)
 
-    model = type(get_model(args, train_data.normalizers)).load_from_checkpoint(args.checkpoint)
+    model = type(get_model(args, train_data.normalizers)).load_from_checkpoint(experiment_dir / args.checkpoint)
 
     train(args, model, train_data, val_data)
+
+
+if __name__ == '__main__':
+    run()

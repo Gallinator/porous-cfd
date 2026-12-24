@@ -13,5 +13,5 @@ From: pytorch/pytorch:2.7.0-cuda12.8-cudnn9-runtime
 
     # Python dependencies
     pip install --no-cache-dir torch_geometric
-    pip install --no-cache-dir pyg_lib torch_scatter torch_sparse torch_cluster torch_spline_conv -f https://data.pyg.org/whl/torch-2.7.0+cu128.html
     pip install --no-cache-dir -r ../requirements.txt
+    pip install --no-cache-dir pyg_lib torch_scatter torch_sparse torch_spline_conv -f https://data.pyg.org/whl/torch-2.7.0+cu128.html

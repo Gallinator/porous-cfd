@@ -1,0 +1,43 @@
+name: Build container
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Apptainer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apptainer
+
+      - name: Build container
+        run: |
+          sudo apptainer build container.sif  apptainer/container.def  
+
+      - name: GHCR login
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$TOKEN" | apptainer registry login --username "$GITHUB_ACTOR" --password-stdin ghcr.io
+
+      - name: Publish container
+        run: |
+          REPO=$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')
+          apptainer push container.sif oras://ghcr.io/$REPO/container:cu128
+
+      - name: GHCR logout
+        if: always()
+        run: |
+          apptainer registry logout ghcr.io || true
+          
+            

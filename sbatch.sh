@@ -1,8 +1,8 @@
 #!/bin/bash
 #SBATCH --partition=only-one-gpu
 # RESOURCES
-#SBATCH --ntasks-per-node=8
-#SBATCH --cpus-per-task=4
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
 #SBATCH --gres=gpu:1
 #SBATCH --time=20:00:00

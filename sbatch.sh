@@ -22,6 +22,7 @@ data_root=""
 generate_data=true
 container_path=""
 meta_only=false
+example=""
 
 while getopts "c:x:r:e:i:b:o:m:n:p:s:t:v:w:gal:" opt; do
   case $opt in
@@ -31,7 +32,7 @@ while getopts "c:x:r:e:i:b:o:m:n:p:s:t:v:w:gal:" opt; do
     c)
       container_path="$OPTARG/";;
     x)
-      EXAMPLE="examples/$OPTARG";;
+      example="examples.$OPTARG";;
     r)
       gen_args+=( --data-root-dir "$OPTARG" )
       data_root="$OPTARG/"
@@ -76,7 +77,7 @@ while getopts "c:x:r:e:i:b:o:m:n:p:s:t:v:w:gal:" opt; do
 done
 
 # File system setup
-if [ "$EXAMPLE" = "" ]; then
+if [ "$example" = "" ]; then
   echo "Please provide an experiment to run with the -x argument."
   exit 1
 fi
@@ -98,20 +99,20 @@ export PYTHONPATH="$PWD:$PWD/$EXAMPLE/"
 export PYTHONUNBUFFERED=1
 
 if [ "$generate_data" == true ]; then
-  export RUNCMD="generate_data"
-  singularity exec "$container_path" python run_singularity.py "${gen_args[@]}"
+  python_module="$example.generate_data"
+  singularity exec "$container_path" python -m "$python_module" "${gen_args[@]}"
 fi
 
 if [ "$meta_only" != true ]; then
 
-  export RUNCMD="train"
-  singularity exec --nv "$container_path" python run_singularity.py "${train_args[@]}"
+  python_module="$example.train"
+  singularity exec --nv "$container_path" python -m "$python_module" "${train_args[@]}"
 
-  export RUNCMD="inference"
-  singularity exec --nv "$container_path" python run_singularity.py "${eval_args[@]}"
+  python_module="$example.inference"
+  singularity exec --nv "$container_path" python -m "$python_module" "${eval_args[@]}"
 
-  export RUNCMD="evaluate"
-  singularity exec --nv "$container_path" python run_singularity.py "${eval_args[@]}"
+  python_module="$example.evaluate"
+  singularity exec --nv "$container_path" python -m "$python_module" "${eval_args[@]}"
 
 fi
 

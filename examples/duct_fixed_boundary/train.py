@@ -107,3 +107,7 @@ def run():
     model = get_model(args, train_data.normalizers)
 
     train(args, model, train_data, val_data)
+
+
+if __name__ == '__main__':
+    run()

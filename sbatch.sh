@@ -13,7 +13,8 @@ start_time=$(date +%s)
 
 ### Definitions
 export LOCDIR="/scratch_local"
-export EXAMPLE=""
+### Setup
+mkdir -p job_logs
 
 gen_args=( --openfoam-dir /usr/lib/openfoam/openfoam2412 --openfoam-procs 8 )
 train_args=()

@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from typing import Any
 import numpy as np
@@ -44,9 +45,14 @@ def postprocess_fn(data: FoamDataset, results: dict[str, Any], plots_path: Path)
     mean_pred_drop = np.mean(results['Target drop'])
     plot_multi_bar('Pressure drop', {'Predicted': [mean_pred_drop], 'True': [mean_tgt_drop]},
                    ['$p$'], plots_path)
-    df = pandas.read_csv(f'{plots_path}/Errors.csv')
-    df.loc['Pressure drop'] = {'$p$': abs(mean_pred_drop - mean_tgt_drop)}
-    df.to_csv(f'{plots_path}/Errors.csv')
+
+    pressure_drop =  abs(mean_pred_drop - mean_tgt_drop)
+    if os.path.exists(f'{plots_path}/Errors.csv'):
+        df = pandas.read_csv(f'{plots_path}/Errors.csv')
+        df.loc['Pressure drop'] = {'$p$': pressure_drop}
+        df.to_csv(f'{plots_path}/Errors.csv')
+    else:
+        print(f"Pressure Drop MAE: {pressure_drop}")
 
 
 def evaluate_model():

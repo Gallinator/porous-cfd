@@ -270,7 +270,7 @@ def evaluate(args: Namespace,
     :param args: Parsed arguments. Build with build_arg_parser()
     :param model: The pretrained model weights.
     :param data: Data to use for evaluation.
-    :param enable_timing: Eenables timing plots.
+    :param enable_timing: Enables timing plots.
     :param sample_process_fn: Function used to add additional data.
     :param postprocess_fn: Called after all the data has been collected.
     """

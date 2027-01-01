@@ -68,6 +68,22 @@ class Generator2DFixedHardTop(Generator2DBase):
             snappy_dict['castellatedMeshControls']['refinementSurfaces'][m]['insidePoint'] = (
                 self.get_location_inside(f'{case_path}/constant/triSurface/{m}.obj'))
 
+    def generate_openfoam_cases(self, meshes_dir: Path, dest_dir: Path, case_config_dir: Path, rng):
+        mesh_containers = glob.glob(f"{meshes_dir}/*/")
+        for m_c in mesh_containers:
+            case_path = f"{dest_dir}/{Path(m_c).stem}"
+            shutil.copytree(self.case_template_dir, case_path)
+
+            meshes = [pathlib.Path(s).stem for s in glob.glob(f"{m_c}/*.obj")]
+            for m in meshes:
+                shutil.copyfile(f'{m_c}/{m}.obj',
+                                f"{case_path}/snappyHexMesh/constant/triSurface/{m}.obj")
+
+            self.add_porous_meshes_to_case(f"{case_path}/snappyHexMesh", meshes)
+
+            self.set_decompose_par(f'{case_path}/snappyHexMesh')
+            self.set_decompose_par(f'{case_path}/simpleFoam')
+
     def generate_object(self, meshes_dir: str, src_meshes: list[str], rng: Random) -> list[Object]:
         """
         Arranges up to 4 meshes that can be safely combined.

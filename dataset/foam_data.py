@@ -54,7 +54,7 @@ class FoamData:
             else:
                 subdomain_data = self.data[domain_ids]
             return FoamData(subdomain_data, self.labels,
-                            {item: torch.arange(0, len(domain_ids))})
+                            {item: torch.arange(0, len(domain_ids), device=self.data.device)})
         else:
             raise KeyError(f'{item} not found in labels or subdomains.'
                            f' Available labels are {list(self.labels.keys())}. '

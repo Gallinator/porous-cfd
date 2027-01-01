@@ -3,7 +3,7 @@ from pathlib import Path
 import torch
 from matplotlib import pyplot as plt
 import numpy as np
-from common.inference import build_arg_parser, create_plots_root, predict, create_case_plot_dir
+from common.inference import build_arg_parser, predict
 from dataset.data_parser import parse_model_type
 from dataset.foam_data import FoamData
 from dataset.foam_dataset import FoamDataset
@@ -71,10 +71,16 @@ def sample_process_fn(data: FoamDataset, target: FoamData, predicted: FoamData, 
 
 
 def run():
+    experiment_dir = Path(__file__).resolve().parent
     args = build_arg_parser().parse_args()
     rng = np.random.default_rng(8421)
-    model = get_model(args.checkpoint)
-    val_data = FoamDataset(args.data_dir, args.n_internal, args.n_boundary, args.n_observations, rng, args.meta_dir)
+    model = get_model(experiment_dir / args.checkpoint)
+    val_data = FoamDataset(experiment_dir / args.data_dir,
+                           args.n_internal,
+                           args.n_boundary,
+                           args.n_observations
+                           , rng,
+                           experiment_dir / args.meta_dir)
     predict(args, model, val_data, sample_process_fn)
 
 

@@ -2,7 +2,7 @@
 #SBATCH --partition=only-one-gpu
 # RESOURCES
 #SBATCH --ntasks-per-node=8
-#SBATCH --cpus-per-task=4
+#SBATCH --cpus-per-task=1
 #SBATCH --mem=32G
 #SBATCH --gres=gpu:1
 #SBATCH --time=20:00:00
@@ -13,7 +13,10 @@ start_time=$(date +%s)
 
 ### Definitions
 export LOCDIR="/scratch_local"
-export EXAMPLE=""
+
+### Setup
+set -e
+mkdir -p job_logs
 
 gen_args=( --openfoam-dir /usr/lib/openfoam/openfoam2412 --openfoam-procs 8 )
 train_args=()
@@ -22,6 +25,7 @@ data_root=""
 generate_data=true
 container_path=""
 meta_only=false
+example=""
 
 while getopts "c:x:r:e:i:b:o:m:n:p:s:t:v:w:gal:" opt; do
   case $opt in
@@ -31,7 +35,7 @@ while getopts "c:x:r:e:i:b:o:m:n:p:s:t:v:w:gal:" opt; do
     c)
       container_path="$OPTARG/";;
     x)
-      EXAMPLE="examples/$OPTARG";;
+      example="examples.$OPTARG";;
     r)
       gen_args+=( --data-root-dir "$OPTARG" )
       data_root="$OPTARG/"
@@ -76,7 +80,7 @@ while getopts "c:x:r:e:i:b:o:m:n:p:s:t:v:w:gal:" opt; do
 done
 
 # File system setup
-if [ "$EXAMPLE" = "" ]; then
+if [ "$example" = "" ]; then
   echo "Please provide an experiment to run with the -x argument."
   exit 1
 fi
@@ -91,27 +95,26 @@ pwd; hostname; date
 
 ### Software dependencies
 module load amd/gcc-8.5.0/openmpi-4.1.6
-module load intel/nvidia/cuda-12.3.2
+module load amd/nvidia/cuda-12.9.2
 
 ### Executable script
-export PYTHONPATH="$PWD:$PWD/$EXAMPLE/"
 export PYTHONUNBUFFERED=1
 
 if [ "$generate_data" == true ]; then
-  export RUNCMD="generate_data"
-  singularity exec "$container_path" python run_singularity.py "${gen_args[@]}"
+  python_module="$example.generate_data"
+  singularity exec "$container_path" python -m "$python_module" "${gen_args[@]}"
 fi
 
 if [ "$meta_only" != true ]; then
 
-  export RUNCMD="train"
-  singularity exec --nv "$container_path" python run_singularity.py "${train_args[@]}"
+  python_module="$example.train"
+  singularity exec --nv "$container_path" python -m "$python_module" "${train_args[@]}"
 
-  export RUNCMD="inference"
-  singularity exec --nv "$container_path" python run_singularity.py "${eval_args[@]}"
+  python_module="$example.inference"
+  singularity exec --nv "$container_path" python -m "$python_module" "${eval_args[@]}"
 
-  export RUNCMD="evaluate"
-  singularity exec --nv "$container_path" python run_singularity.py "${eval_args[@]}"
+  python_module="$example.evaluate"
+  singularity exec --nv "$container_path" python -m "$python_module" "${eval_args[@]}"
 
 fi
 

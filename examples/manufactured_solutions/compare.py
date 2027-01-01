@@ -1,8 +1,9 @@
+from pathlib import Path
 from numpy.random import default_rng
 
 from common.compare import compare, build_arg_parser
 from dataset.data_parser import parse_model_type
-from examples.manufactured_solutions.manufactured_dataset import ManufacturedDataset
+from .manufactured_dataset import ManufacturedDataset
 from models.pipn.pipn_baseline import PipnManufactured, PipnManufacturedPorousPp
 
 
@@ -18,12 +19,19 @@ def get_model(checkpoint):
 
 
 if __name__ == '__main__':
+    experiment_dir = Path(__file__).resolve().parent
     args = build_arg_parser().parse_args()
 
-    model1 = get_model(args.checkpoint)
-    model2 = get_model(args.checkpoint_other)
+    model1 = get_model(experiment_dir / args.checkpoint)
+    model2 = get_model(experiment_dir / args.checkpoint_other)
 
     rng = default_rng(8421)
-    data = ManufacturedDataset(args.data_dir, args.n_internal, args.n_boundary, 50, 1, rng, args.meta_dir)
+    data = ManufacturedDataset(experiment_dir / args.data_dir,
+                               args.n_internal,
+                               args.n_boundary,
+                               50,
+                               1,
+                               rng,
+                               experiment_dir / args.meta_dir)
 
     compare(args, model1, model2, data)

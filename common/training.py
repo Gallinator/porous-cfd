@@ -31,7 +31,7 @@ def build_arg_parser() -> ArgumentParser:
                             help='model weight precision. Supports mixed precision')
     arg_parser.add_argument('--epochs', type=int, default=3000)
     arg_parser.add_argument('--logs-dir', type=str, default=os.getcwd(),
-                            help='base directory to save mdel weights. By default lightning_logs')
+                            help='base directory to save model weights. By default lightning_logs')
     arg_parser.add_argument('--train-dir', type=str, default='data/train',
                             help='directory containing the training data')
     arg_parser.add_argument('--val-dir', type=str, default='data/val',

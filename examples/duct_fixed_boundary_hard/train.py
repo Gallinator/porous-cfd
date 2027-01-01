@@ -1,5 +1,6 @@
+from pathlib import Path
 from numpy.random import default_rng
-from torch.nn import Tanh, SiLU
+from torch.nn import SiLU
 
 from common.training import build_arg_parser, train
 from dataset.foam_dataset import FoamDataset
@@ -83,6 +84,7 @@ def get_model(args, normalizers):
 
 
 def run():
+    experiment_dir = Path(__file__).resolve().parent
     args = build_arg_parser().parse_args()
 
     n_internal = args.n_internal
@@ -90,8 +92,13 @@ def run():
     n_obs = args.n_observations
 
     rng = default_rng(8421)
-    train_data = FoamDataset(args.train_dir, n_internal, n_boundary, n_obs, rng=rng)
-    val_data = FoamDataset(args.val_dir, n_internal, n_boundary, n_obs, rng=rng, meta_dir=args.train_dir)
+    train_data = FoamDataset(experiment_dir / args.train_dir, n_internal, n_boundary, n_obs, rng=rng)
+    val_data = FoamDataset(experiment_dir / args.val_dir,
+                           n_internal,
+                           n_boundary,
+                           n_obs,
+                           rng=rng,
+                           meta_dir=experiment_dir / args.train_dir)
 
     model = get_model(args, train_data.normalizers)
 

@@ -1,17 +1,17 @@
+import os
 from pathlib import Path
 from typing import Any
 import numpy as np
+import pandas
 from numpy.random import default_rng
-from polars.dependencies import pandas
 
-from common.evaluation import build_arg_parser, evaluate, get_normalized_signed_distance, get_mean_max_error_distance, \
-    get_pressure_drop
+from common.evaluation import build_arg_parser, evaluate, get_pressure_drop
 from dataset.data_parser import parse_model_type
 from dataset.foam_data import FoamData
 from dataset.foam_dataset import FoamDataset
-from examples.vertical_duct_fixed_boundary.vertical_duct_dataset import VerticalDuctDataset
+from .vertical_duct_dataset import VerticalDuctDataset
 from models.pipn.pipn_foam import PipnFoam, PipnFoamPp, PipnFoamPpMrg, PipnFoamPpFull
-from visualization.common import plot_errors, plot_multi_bar
+from visualization.common import plot_multi_bar
 
 
 def get_model(checkpoint):
@@ -45,18 +45,28 @@ def postprocess_fn(data: FoamDataset, results: dict[str, Any], plots_path: Path)
     mean_pred_drop = np.mean(results['Target drop'])
     plot_multi_bar('Pressure drop', {'Predicted': [mean_pred_drop], 'True': [mean_tgt_drop]},
                    ['$p$'], plots_path)
-    df = pandas.read_csv(f'{plots_path}/Errors.csv')
-    df.loc['Pressure drop'] = {'$p$': abs(mean_pred_drop - mean_tgt_drop)}
-    df.to_csv(f'{plots_path}/Errors.csv')
+
+    pressure_drop =  abs(mean_pred_drop - mean_tgt_drop)
+    if os.path.exists(f'{plots_path}/Errors.csv'):
+        df = pandas.read_csv(f'{plots_path}/Errors.csv')
+        df.loc['Pressure drop'] = {'$p$': pressure_drop}
+        df.to_csv(f'{plots_path}/Errors.csv')
+    else:
+        print(f"Pressure Drop MAE: {pressure_drop}")
 
 
 def evaluate_model():
+    experiment_dir = Path(__file__).resolve().parent
     args = build_arg_parser().parse_args()
 
-    model = get_model(args.checkpoint)
+    model = get_model(experiment_dir / args.checkpoint)
 
     rng = default_rng(8421)
-    data = VerticalDuctDataset(args.data_dir, args.n_internal, args.n_boundary, args.n_observations, rng, args.meta_dir,
+    data = VerticalDuctDataset(experiment_dir / args.data_dir,
+                               args.n_internal,
+                               args.n_boundary,
+                               args.n_observations,
+                               rng, experiment_dir / args.meta_dir,
                                extra_fields=['momentError', 'div(phi)'])
 
     evaluate(args, model, data, True, sample_process, postprocess_fn)

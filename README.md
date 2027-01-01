@@ -22,40 +22,41 @@ A demo web app allows to experiment with the 2D models. It is available on [Hugg
 - #### Install the dependencies:
 
     ```pip install -r requirements```
-- #### Choose an example from the *examples* folder (for instance ABC)
-
-    ```cd examples/abc```
+- #### Choose an example from the ```examples``` folder (for instance ABC)
 - #### Generate the data
-    Pass the OpenFOAM binary directory (usually */usr/lib/openfoam/openfoam2412*) and the number of processors
+    Pass the OpenFOAM binary directory (usually ```/usr/lib/openfoam/openfoam2412```) and the number of processors
 
-    ```python generate_data.py --openfoam-dir "/usr/lib/openfoam/openfoam2412" --openfoam-procs 8```
+    ```python -m examples.abc.generate_data.py --openfoam-dir "/usr/lib/openfoam/openfoam2412" --openfoam-procs 8```
 - #### Train the model 
     Choose the number of internal, boundary and observation points
 
-    ```python train.py --model pipn-pp --name pipn-pp-test --n-internal 1500 --n-boundary 1000 --n-observations 700```
+    ```python -m examples.abc.train --model pipn-pp --name pipn-pp-test --n-internal 1500 --n-boundary 1000 --n-observations 700```
 
-    The model weights will be save in *abc/lightning_logs/pipn-pp-test*
-- #### Show predictions
+    The model weights will be saved in ```lightning_logs/pipn-pp-test```
+- #### Plot predictions
 
-    ```python inference.py --n-internal 1500 --n-boundary 1000 --n-observations 700 --data-dir data/val```
+    ```python -m examples.abc.inference --n-internal 1500 --n-boundary 1000 --n-observations 700 --data-dir data/val```
     
-    To save the plots as images pass  the ```--save-plots``` argument. The results will be saved in *abc/lightning_logs/pipn-pp-test/plots/val*.
+    To save the plots as images add the ```--save-plots``` argument. The results will be saved in ```lightning_logs/pipn-pp-test/plots/val```.
 
 - #### Evaluate the model
 
-    ```python evaluate.py --n-internal 1500 --n-boundary 1000 --n-observations 700```
+    ```python -m examples.abc.evaluate --n-internal 1500 --n-boundary 1000 --n-observations 700```
 
-    To save the plots as images pass  the ```--save-plots``` argument. The results will be saved in *abc/lightning_logs/pipn-pp-test/plots/stats*.
+    To save the plots as images add the ```--save-plots``` argument. The results will be saved in ```lightning_logs/pipn-pp-test/plots/stats```.
 
-## Run on SLURM HPC with Singularity
-- #### Build the container
+## Run on SLURM HPC with Singularity/Apptainer
+Pre-built containers for CUDA 12.8 are available [here](https://github.com/Gallinator/porous-cfd/pkgs/container/porous-cfd%2Fcontainer).
 
-    ```singularity build --fakeroot container.sif  singularity/container.def```
-- #### Run the sbatch script on the cluster
+It is also possible to build the container from scratch:
 
-    ```sbatch --job-name=abc-test sbatch.sh -c container.sif -x abc -g -i 1500 -b 1000 -o 700 -m pipn-pp -n pipn-pp-test```
+```singularity build --fakeroot container.sif  singularity/container.def```
 
-    The model weights and plots will be saved in ```examples/abc/lightning_logs/pipn-pp-test```.
+To run the full pipeline:
+
+```sbatch --job-name=abc-test sbatch.sh -c container.sif -x abc -g -i 1500 -b 1000 -o 700 -m pipn-pp -n pipn-pp-test```
+
+The model weights and plots will be saved in ```lightning_logs/pipn-pp-test```.
 
 ## Use your own data
 The project was designed to allow customization of both the data and pipeline. The data generation can be customized to include porous and solid geometries and custom OpenFOAM simulation templates.
@@ -198,7 +199,7 @@ def run():
     n_boundary = args.n_boundary
     n_obs = args.n_observations
 
-    # Load the training and validtion data
+    # Load the training and validation data
     rng = default_rng(8421)
     train_data = CustomDataset(args.train_dir, n_internal, n_boundary, n_obs, rng=rng)
     val_data = CustomDataset(args.val_dir, n_internal, n_boundary, n_obs, rng=rng, meta_dir=args.train_dir)
@@ -251,7 +252,7 @@ if __name__ == '__main__':
 ```
 
 ### Evaluation
-Similar to inference, create a ```evaluation.py``` script. By default the evaluation pipeline already saves a base set of plots (MAE, Maximum errors, timing, etc...). However it is possible to add specific plots for each experiment:
+Similar to inference, create a ```evaluation.py``` script. By default the evaluation pipeline already saves a base set of plots (MAE, Maximum errors, timing, etc...), but it is possible to add custom plots for each experiment:
 
 ```python
 from numpy.random import default_rng
@@ -289,7 +290,7 @@ if __name__ == '__main__':
 
 
 ## Customize the models
-A base model class was created which allows to abstract the management of the subdomains (internal, boundary, etc..) and the computation of losses. To create a new model extend the ```PorousPinnBase``` class. The base class uses *PyTorch Lightning*. For example a simple linear layer would be:
+A base model class was created which allows to abstract the management of the subdomains (internal, boundary, etc...) and the computation of losses. To create a new model extend the ```PorousPinnBase``` class. The base class uses *PyTorch Lightning*. For example a simple linear layer would be:
 
 ```python
 import torch.nn as nn

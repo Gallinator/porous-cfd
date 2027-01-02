@@ -101,7 +101,12 @@ def run():
                                    rng=rng,
                                    meta_dir=experiment_dir / args.train_dir)
 
-    model = type(get_model(args, train_data.normalizers)).load_from_checkpoint(experiment_dir / args.checkpoint)
+    model = get_model(args, train_data.normalizers)
+
+    if args.checkpoint:
+        checkpoint = args.checkpoint
+        model = type(model).load_from_checkpoint(checkpoint)
+        print(f'Checkpoint found, fine tuning from {checkpoint}!')
 
     train(args, model, train_data, val_data)
 
